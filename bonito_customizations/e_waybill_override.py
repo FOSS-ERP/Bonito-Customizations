@@ -16,11 +16,7 @@ def apply_e_waybill_override():
         data = original_get_item_data(self, item_details)
 
         item = next(
-            (
-                row
-                for row in self.doc.items
-                if row.idx == item_details.item_no
-            ),
+            (row for row in self.doc.items if row.idx == item_details.item_no),
             None,
         )
 
@@ -54,14 +50,13 @@ def apply_e_waybill_override():
 
         return data
 
-
-    def patched_generate_e_waybill(doc, throw=True, force=False):
+    def patched_generate_e_waybill(doc, *args, **kwargs):
         # Temporarily hide the IRN so with_irn evaluates to False,
         # forcing the EWaybillAPI (goods-based) path instead of EInvoiceAPI
-        original_irn = doc.irn
+        original_irn = doc.get("irn")
         doc.irn = None
         try:
-            return original_generate_e_waybill(doc, throw=throw, force=force)
+            return original_generate_e_waybill(doc, *args, **kwargs)
         finally:
             doc.irn = original_irn  # restore, don't corrupt the actual document
 
